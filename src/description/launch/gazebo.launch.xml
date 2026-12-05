@@ -1,0 +1,52 @@
+<launch>
+  <!-- Tránh xung đột thư viện GTK/Qt khi chạy từ VS Code bản Snap -->
+  <set_env name="GTK_PATH" value=""/>
+  <set_env name="GTK_EXE_PREFIX" value=""/>
+  <set_env name="GTK_IM_MODULE_FILE" value=""/>
+  <set_env name="GIO_MODULE_DIR" value=""/>
+  <set_env name="LOCPATH" value=""/>
+
+  <!-- 1. Khai báo đường dẫn để Gazebo tìm thấy file 3D .STL trong package://description/meshes/ -->
+  <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share description)/.."/>
+
+  <!-- 2. Tham số file world và tuỳ chọn chạy Gazebo -->
+  <arg name="world" default="$(find-pkg-share description)/worlds/custom_world.world"/>
+  <arg name="headless" default="false"/>
+
+  <!-- 3. Đường dẫn tới file URDF/Xacro -->
+  <let name="urdf_path" value="$(find-pkg-share description)/urdf/rebot.urdf.xacro"/>
+
+  <!-- 4. Khởi chạy robot_state_publisher với giờ mô phỏng (use_sim_time) -->
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" type="str" value="$(command 'xacro $(var urdf_path)')"/>
+    <param name="use_sim_time" value="true"/>
+  </node>
+
+  <!-- 5. Khởi chạy Gazebo Sim và tự động chạy (-r) -->
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py" unless="$(var headless)">
+    <arg name="gz_args" value="-r $(var world)"/>
+  </include>
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py" if="$(var headless)">
+    <arg name="gz_args" value="-r -s $(var world)"/>
+  </include>
+
+  <!-- 6. Cầu nối đồng bộ /clock /RGBD camera từ Gazebo sang ROS 2 -->
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" output="screen"
+        args="/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock
+              /camera_head/image@sensor_msgs/msg/Image[gz.msgs.Image
+              /camera_head/depth_image@sensor_msgs/msg/Image[gz.msgs.Image
+              /camera_head/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo
+              /camera_head/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked"/>
+
+  <!-- 7. Spawn cánh tay từ topic /robot_description vào Gazebo -->
+  <node pkg="ros_gz_sim" exec="create" output="screen"
+        args="-topic robot_description -name rebot_arm -allow_renaming true"/>
+
+  <!-- 8. Kích hoạt các bộ điều khiển ros2_control -->
+  <node pkg="controller_manager" exec="spawner" output="screen"
+        args="joint_state_broadcaster --controller-manager-timeout 30"/>
+  <node pkg="controller_manager" exec="spawner" output="screen"
+        args="arm_controller --controller-manager-timeout 30"/>
+  <node pkg="controller_manager" exec="spawner" output="screen"
+        args="gripper_controller --controller-manager-timeout 30"/>
+</launch>

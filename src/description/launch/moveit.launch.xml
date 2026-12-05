@@ -1,0 +1,13 @@
+<launch>
+  <!-- Đồng bộ giờ mô phỏng /clock cho Gazebo, move_group và RViz -->
+  <set_parameter name="use_sim_time" value="true"/>
+
+  <!-- 1. Khởi chạy Gazebo + robot_state_publisher + controllers -->
+  <include file="$(find-pkg-share description)/launch/gazebo.launch.xml"/>
+
+  <!-- 2. Khởi chạy MoveIt move_group -->
+  <include file="$(find-pkg-share rebot_moveit_config)/launch/move_group.launch.py"/>
+
+  <!-- 3. Khởi chạy RViz cấu hình MoveIt -->
+  <include file="$(find-pkg-share rebot_moveit_config)/launch/moveit_rviz.launch.py"/>
+</launch>

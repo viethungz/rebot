@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: description
+    relative_path: urdf/rebot.urdf.xacro
+  srdf:
+    relative_path: config/ReBot_Arm_DM.srdf
+  package_settings:
+    author_name: hung
+    author_email: rfhung2k5@gmail.com
+    generated_timestamp: 1796228104

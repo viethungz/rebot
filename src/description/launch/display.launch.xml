@@ -1,0 +1,22 @@
+<launch>
+<!--
+  Loai bo cac bien moi truong do VS Code ban SNAP tiem vao (GTK_PATH tro toi
+  module cua snap -> keo libpthread glibc cu cua /snap/core20 -> rviz2/
+  joint_state_publisher_gui chet voi "undefined symbol: __libc_pthread_init").
+  Dat rong de dung GTK cuahe thong; vo hai khi chay tu terminal thuong.
+-->
+<set_env name="GTK_PATH" value=""/>
+<set_env name="GTK_EXE_PREFIX" value=""/>
+<set_env name="GTK_IM_MODULE_FILE" value=""/>
+<set_env name="GIO_MODULE_DIR" value=""/>
+<set_env name="LOCPATH" value=""/>
+
+<let name="urdf_path" value="$(find-pkg-share description)/urdf/rebot.urdf.xacro"/>
+<!-- <let name="rviz_config_path" value="$(find-pkg-share description)/rviz/display.rviz"/>  -->
+<node pkg="robot_state_publisher" exec="robot_state_publisher">
+    <param name="robot_description" value="$(command 'xacro $(var urdf_path)')"/>
+</node>
+<node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui"/>
+
+<node pkg="rviz2" exec="rviz2" name="rviz2" output="screen"  />
+</launch>

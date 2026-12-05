@@ -1,0 +1,19 @@
+# ROS 2 / colcon build artifacts
+build/
+install/
+log/
+
+# VS Code local config & IntelliSense databases (~1.3GB each)
+.vscode/
+**/.vscode/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor temp files
+.DS_Store
+*~
+*.swp
+*.swo
