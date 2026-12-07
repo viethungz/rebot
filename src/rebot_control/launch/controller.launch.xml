@@ -1,0 +1,8 @@
+<launch>
+
+  <node pkg="rebot_control" exec="moveit_controll.py" output="screen">
+    <param name="use_sim_time" value="true"/>
+  </node>
+
+
+</launch>
